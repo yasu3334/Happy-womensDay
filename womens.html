@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fatema & Fizza Women’s Day</title>
+<style>
+body{
+    margin:0;
+    height:100vh;
+    width:100vw;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    font-family:Segoe UI;
+    background:#0b0b0f;
+    color:white;
+    text-align:center;
+    overflow:hidden;
+}
+#top{
+    position:absolute;
+    top:10px;
+    font-size:14px;
+    opacity:0.7;
+}
+button{
+    padding:12px 28px;
+    font-size:18px;
+    border:none;
+    border-radius:25px;
+    margin:12px;
+    cursor:pointer;
+}
+#yes{
+    background:#00ffd0;
+    color:black;
+    font-weight:bold;
+}
+#no{
+    background:#333;
+    color:white;
+    position:absolute;
+}
+input{
+    padding:10px;
+    font-size:18px;
+    border-radius:10px;
+    border:none;
+    margin-top:10px;
+}
+.bigMonkey{
+    font-size:200px;
+    margin:30px 0 20px 0;
+}
+.bigText{
+    font-size:24px;
+    line-height:1.5em;
+    max-width:90%;
+    margin:15px auto;
+}
+@media screen and (min-width: 768px){
+    .bigText{ font-size:32px; line-height:1.8em; }
+    .bigMonkey{ font-size:280px; }
+}
+.fade{
+    animation:fade 1s ease;
+}
+@keyframes fade{
+    from{opacity:0; transform:translateY(15px)}
+    to{opacity:1; transform:translateY(0)}
+}
+.emoji{
+    position:absolute;
+    font-size:40px;
+    animation:fall 4s linear forwards;
+}
+@keyframes fall{
+    0%{transform:translateY(0) rotate(0deg);}
+    100%{transform:translateY(100vh) rotate(720deg);}
+}
+.particle{
+    position:absolute;
+    width:2px;
+    height:2px;
+    background:white;
+    opacity:0.6;
+    animation:float 6s linear infinite;
+}
+@keyframes float{
+    0%{transform:translateY(100vh)}
+    100%{transform:translateY(-10vh)}
+}
+#flash{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:white;
+    top:0;
+    left:0;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.3s ease;
+    z-index:10;
+}
+</style>
+</head>
+<body>
+<div id="top">This wish is only for Fatema & Fizza</div>
+<div id="flash"></div>
+<div id="app"></div>
+<script>
+let name="";
+
+// create particles
+for(let i=0;i<70;i++){
+    let p=document.createElement("div");
+    p.className="particle";
+    p.style.left=Math.random()*100+"vw";
+    p.style.animationDuration=(3+Math.random()*4)+"s";
+    document.body.appendChild(p);
+}
+
+// jumping no button
+function jumpingNo(btn){
+    btn.addEventListener("mouseover",()=>{
+        btn.style.transform=`translate(${Math.random()*window.innerWidth- window.innerWidth/2}px,${Math.random()*window.innerHeight - window.innerHeight/2}px)`
+    })
+}
+
+// Letter-by-letter typing effect
+function typeTextLetterByLetter(element, text, speed=50, callback){
+    element.innerHTML = "";
+    let i = 0;
+    function addLetter(){
+        if(i < text.length){
+            element.innerHTML += text[i];
+            i++;
+            setTimeout(addLetter, speed);
+        } else if(callback) callback();
+    }
+    addLetter();
+}
+
+// Multiple lines sequentially
+function typeLinesLetterByLetter(element, lines, callback){
+    let i = 0;
+    function nextLine(){
+        if(i < lines.length){
+            let line = document.createElement("div");
+            line.style.opacity = 0;
+            element.appendChild(line);
+            line.style.transition = "opacity 0.5s";
+            setTimeout(()=>{ line.style.opacity = 1; },50);
+            typeTextLetterByLetter(line, lines[i], 50, ()=>{
+                i++;
+                setTimeout(nextLine, 500); // delay before next line
+            });
+        } else if(callback) callback();
+    }
+    nextLine();
+}
+
+// generic question
+function question(text,next){
+    const app=document.getElementById("app");
+    app.innerHTML="";
+    let q=document.createElement("h2");
+    q.className="fade";
+    q.innerText=text;
+    let yes=document.createElement("button");
+    yes.id="yes";
+    yes.innerText="Yes";
+    let no=document.createElement("button");
+    no.id="no";
+    no.innerText="No (thori shy hai)";
+    app.appendChild(q);
+    app.appendChild(yes);
+    app.appendChild(no);
+    jumpingNo(no);
+    yes.onclick=next;
+}
+
+// Step 1
+function step1(){
+    question("Kya tum monkey girl ho? 🐒",()=>{
+        const app=document.getElementById("app");
+        app.innerHTML=`<h2 class="fade">Personality checking... Click camera 📸</h2>
+        <button id="yes">Camera</button>`;
+        document.getElementById("yes").onclick=stepCamera;
+    });
+}
+
+// Step 2: Camera click → splash + big monkey
+function stepCamera(){
+    const flash=document.getElementById("flash");
+    flash.style.opacity=1;
+    setTimeout(()=>flash.style.opacity=0,300);
+
+    const app=document.getElementById("app");
+    app.innerHTML="";
+
+    let emoji=document.createElement("div");
+    emoji.className="bigMonkey";
+    emoji.innerText="🐵";
+    app.appendChild(emoji);
+
+    let msg=document.createElement("div");
+    msg.className="bigText";
+    typeLinesLetterByLetter(msg,["Tum to sach me bandari nikli 😂"],()=>{
+        setTimeout(stepContinue,2000);
+    });
+    app.appendChild(msg);
+}
+
+// Step 3: Continue
+function stepContinue(){
+    question("Do you want to continue?",()=>{
+        const app=document.getElementById("app");
+        let msg=document.createElement("div");
+        msg.className="bigText";
+        typeLinesLetterByLetter(msg,["Acha matlab yaha aur waqt waste karke hi mano gi huh? Tu theek hai..."],()=>{
+            setTimeout(stepNameInput,3000);
+        });
+        app.innerHTML="";
+        app.appendChild(msg);
+    });
+}
+
+// Step 4: Name input
+function stepNameInput(){
+    const app=document.getElementById("app");
+    app.innerHTML=`<h2 class="fade">Zara apna Naam tu batao</h2>
+    <input id="nameInput" placeholder="Your Name">
+    <br><button id="yes">Submit</button>`;
+    document.getElementById("yes").onclick=()=>{
+        name=document.getElementById("nameInput").value || "Bandari";
+        stepFunnyName();
+    }
+}
+
+// Step 5: Funny name interaction
+function stepFunnyName(){
+    question(`Achaaa ${name}, matlab tum yaha se jane wali nahi?`,()=>{
+        const app=document.getElementById("app");
+        let msg=document.createElement("div");
+        msg.className="bigText";
+        typeLinesLetterByLetter(msg,[
+            `Acha ${name}, Tumko ik baat pata hai?`,
+            "Awfny make dosto ko assignments deny se bhut sawab milta hai, mujhy bh aj pata chala 😂"
+        ],()=>{
+            setTimeout(stepMagic,4000);
+        });
+        app.innerHTML="";
+        app.appendChild(msg);
+    });
+}
+
+// Step 6: Magic / monkey explosion
+function stepMagic(){
+    question("Ik magic dekhna chaho gi?",()=>{
+        const app=document.getElementById("app");
+        app.innerHTML="<h2 class='fade'>Magic loading...</h2>";
+        for(let i=0;i<300;i++){
+            let e=document.createElement("div");
+            e.className="emoji";
+            e.innerHTML="🐵";
+            e.style.left=Math.random()*window.innerWidth+"px";
+            e.style.top=Math.random()*window.innerHeight+"px";
+            e.style.fontSize=(20+Math.random()*60)+"px";
+            document.body.appendChild(e);
+            setTimeout(()=>e.remove(),7000);
+        }
+        setTimeout(showFinalWish,2500);
+    });
+}
+
+// Step 7: Final Wish
+function showFinalWish(){
+    const app=document.getElementById("app");
+    app.innerHTML="";
+    let msg=document.createElement("div");
+    msg.className="bigText";
+    typeLinesLetterByLetter(msg,[
+        `Happy Women's Day ${name} 🌸`,
+        "Hamari assignments karti rehna 😌",
+        "Exam me cheating karwati rehna 🤫",
+        "Attendance lagwati rehna 😂",
+        "Ek important baat: Hasti rehna ❤️"
+    ],()=>{ setTimeout(stepFinalQuestion,4000); });
+    app.appendChild(msg);
+}
+
+// Step 8: Are you happy?
+function stepFinalQuestion(){
+    question("Are you happy?",()=>{
+        const app=document.getElementById("app");
+        let msg=document.createElement("div");
+        msg.className="bigText";
+        typeLinesLetterByLetter(msg,["Dekho zara… kaise bandari ki tarah dant nikal rahi ho 😂"]);
+        app.innerHTML="";
+        app.appendChild(msg);
+    });
+}
+
+step1();
+</script>
+</body>
+</html>
